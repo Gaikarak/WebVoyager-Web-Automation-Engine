@@ -1,0 +1,49 @@
+<svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="hero-bezel" x1="20" y1="20" x2="140" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#272A31"/>
+      <stop offset="50%" stop-color="#10131A"/>
+      <stop offset="100%" stop-color="#191C22"/>
+    </linearGradient>
+    <linearGradient id="hero-face" x1="80" y1="22" x2="80" y2="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#151921"/>
+      <stop offset="100%" stop-color="#0B0E14"/>
+    </linearGradient>
+    <linearGradient id="hero-north" x1="80" y1="30" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8ED5FF"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+  </defs>
+  <circle cx="80" cy="80" r="74" stroke="#252B36" stroke-width="1" stroke-dasharray="3 5"/>
+  <path d="M80 2V10M80 150V158M2 80H10M150 80H158" stroke="#3E484F" stroke-width="1.2" stroke-linecap="round"/>
+  <circle cx="80" cy="80" r="62" fill="url(#hero-bezel)" stroke="#3E484F" stroke-width="1.5"/>
+  <circle cx="80" cy="80" r="54" fill="url(#hero-face)" stroke="#252B36" stroke-width="1"/>
+  <g stroke="#3E484F" stroke-width="1.2" stroke-linecap="round">
+    <line x1="80" y1="29" x2="80" y2="35" stroke="#8ED5FF"/>
+    <line x1="80" y1="125" x2="80" y2="131"/>
+    <line x1="29" y1="80" x2="35" y2="80"/>
+    <line x1="125" y1="80" x2="131" y2="80"/>
+    <line x1="105.5" y1="35.8" x2="102.5" y2="41"/>
+    <line x1="124.2" y1="54.5" x2="119" y2="57.5"/>
+    <line x1="124.2" y1="105.5" x2="119" y2="102.5"/>
+    <line x1="105.5" y1="124.2" x2="102.5" y2="119"/>
+    <line x1="54.5" y1="124.2" x2="57.5" y2="119"/>
+    <line x1="35.8" y1="105.5" x2="41" y2="102.5"/>
+    <line x1="35.8" y1="54.5" x2="41" y2="57.5"/>
+    <line x1="54.5" y1="35.8" x2="57.5" y2="41"/>
+  </g>
+  <circle cx="80" cy="80" r="36" stroke="#252B36" stroke-width="1"/>
+  <circle cx="80" cy="80" r="22" stroke="#1D2026" stroke-width="1" stroke-dasharray="2 2"/>
+  <text x="80" y="45" text-anchor="middle" fill="#8ED5FF" font-family="SUSE, sans-serif" font-size="9" font-weight="700" letter-spacing="1">N</text>
+  <text x="80" y="121" text-anchor="middle" fill="#6E7980" font-family="SUSE, sans-serif" font-size="8" font-weight="600">S</text>
+  <text x="118" y="83" text-anchor="middle" fill="#6E7980" font-family="SUSE, sans-serif" font-size="8" font-weight="600">E</text>
+  <text x="42" y="83" text-anchor="middle" fill="#6E7980" font-family="SUSE, sans-serif" font-size="8" font-weight="600">W</text>
+  <g id="needle" transform="rotate(28 80 80)">
+    <polygon points="80,30 89,80 80,75" fill="url(#hero-north)"/>
+    <polygon points="80,30 71,80 80,75" fill="#E1E2EB"/>
+    <polygon points="80,130 89,80 80,85" fill="#1D2026" stroke="#3E484F" stroke-width="0.9"/>
+    <polygon points="80,130 71,80 80,85" fill="#10131A" stroke="#3E484F" stroke-width="0.9"/>
+  </g>
+  <circle cx="80" cy="80" r="6.5" fill="#0B0E14" stroke="#8ED5FF" stroke-width="1.5"/>
+  <circle cx="80" cy="80" r="2.2" fill="#8ED5FF"/>
+</svg>

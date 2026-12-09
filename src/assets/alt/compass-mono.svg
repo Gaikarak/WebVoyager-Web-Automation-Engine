@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="WebVoyager compass, mono">
+  <g fill="none" stroke="currentColor" color="#0b0b0b">
+    <circle cx="128" cy="128" r="118" stroke-width="10"/>
+    <circle cx="128" cy="128" r="102" stroke-width="2.5"/>
+    <circle cx="128" cy="128" r="90" stroke-width="9" stroke-dasharray="1.6 14.108" stroke-dashoffset="0.8" transform="rotate(-90 128 128)"/>
+    <circle cx="128" cy="128" r="88" stroke-width="15" stroke-dasharray="3.2 42.88" stroke-dashoffset="1.6" transform="rotate(-90 128 128)"/>
+  </g>
+  <g fill="currentColor" color="#0b0b0b">
+    <g transform="rotate(38 128 128)">
+      <polygon points="128,40 141,128 115,128"/>
+      <polygon points="128,206 141,128 115,128" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
+    </g>
+    <circle cx="128" cy="128" r="11"/>
+  </g>
+  <circle cx="128" cy="128" r="4" fill="#fff"/>
+</svg>

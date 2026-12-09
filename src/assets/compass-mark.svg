@@ -1,0 +1,8 @@
+<svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle cx="32" cy="32" r="27" stroke="currentColor" stroke-width="1.25"/>
+  <circle cx="32" cy="32" r="21" stroke="currentColor" stroke-width="0.9" stroke-dasharray="2 3"/>
+  <path d="M32 7V12M32 52V57M7 32H12M52 32H57" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+  <polygon points="32,14 36.5,32 32,30 27.5,32" fill="currentColor" opacity="0.65"/>
+  <polygon points="32,50 36.5,32 32,34 27.5,32" stroke="currentColor" stroke-width="1"/>
+  <circle cx="32" cy="32" r="2.5" fill="#0B0E14" stroke="currentColor" stroke-width="1.2"/>
+</svg>

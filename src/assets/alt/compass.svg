@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="WebVoyager compass">
+  <defs>
+    <linearGradient id="wvBezel" x1="0.1" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#fff3c4"/>
+      <stop offset="0.28" stop-color="#e0b04a"/>
+      <stop offset="0.55" stop-color="#8a5d17"/>
+      <stop offset="0.8" stop-color="#d9a73e"/>
+      <stop offset="1" stop-color="#5b3b0b"/>
+    </linearGradient>
+    <linearGradient id="wvGroove" x1="0.9" y1="1" x2="0.1" y2="0">
+      <stop offset="0" stop-color="#f2cf7a"/>
+      <stop offset="0.5" stop-color="#6e4912"/>
+      <stop offset="1" stop-color="#ffe9a8"/>
+    </linearGradient>
+    <radialGradient id="wvFace" cx="0.5" cy="0.42" r="0.62">
+      <stop offset="0" stop-color="#2a5568"/>
+      <stop offset="0.6" stop-color="#11303f"/>
+      <stop offset="1" stop-color="#061520"/>
+    </radialGradient>
+    <radialGradient id="wvGlass" cx="0.3" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="0.45" stop-color="#ffffff" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wvNeedleN" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff7a6b"/>
+      <stop offset="0.5" stop-color="#e5321f"/>
+      <stop offset="1" stop-color="#8f1409"/>
+    </linearGradient>
+    <linearGradient id="wvNeedleS" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#cfd8dc"/>
+      <stop offset="1" stop-color="#78909c"/>
+    </linearGradient>
+    <radialGradient id="wvPin" cx="0.35" cy="0.3" r="0.8">
+      <stop offset="0" stop-color="#fff6d0"/>
+      <stop offset="0.5" stop-color="#d9a73e"/>
+      <stop offset="1" stop-color="#6b4710"/>
+    </radialGradient>
+    <clipPath id="wvFaceClip"><circle cx="128" cy="128" r="100"/></clipPath>
+    <filter id="wvShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#wvShadow)">
+    <circle cx="128" cy="128" r="122" fill="url(#wvBezel)"/>
+    <circle cx="128" cy="128" r="122" fill="none" stroke="#3d2807" stroke-width="1.5"/>
+    <circle cx="128" cy="128" r="110" fill="url(#wvGroove)"/>
+    <circle cx="128" cy="128" r="104" fill="#0a0f12"/>
+  </g>
+
+  <circle cx="128" cy="128" r="100" fill="url(#wvFace)"/>
+
+  <g clip-path="url(#wvFaceClip)">
+    <path d="M128 52 L137 119 L204 128 L137 137 L128 204 L119 137 L52 128 L119 119 Z" fill="#e9c872" opacity="0.16"/>
+    <path d="M128 76 L133 123 L180 128 L133 133 L128 180 L123 133 L76 128 L123 123 Z" fill="#e9c872" opacity="0.14" transform="rotate(45 128 128)"/>
+  </g>
+
+  <circle cx="128" cy="128" r="94" fill="none" stroke="#cfe6ec" stroke-opacity="0.85" stroke-width="7" stroke-dasharray="1.4 15.01" stroke-dashoffset="0.7" transform="rotate(-90 128 128)"/>
+  <circle cx="128" cy="128" r="92" fill="none" stroke="#f4d98a" stroke-width="11" stroke-dasharray="2.6 45.57" stroke-dashoffset="1.3" transform="rotate(-90 128 128)"/>
+  <circle cx="128" cy="128" r="76" fill="none" stroke="#e9c872" stroke-opacity="0.35" stroke-width="0.8"/>
+
+  <g font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="19" text-anchor="middle" fill="#f4d98a">
+    <text x="128" y="62" fill="#ff6a58">N</text>
+    <text x="193" y="134.5">E</text>
+    <text x="128" y="203">S</text>
+    <text x="63" y="134.5">W</text>
+  </g>
+
+  <g id="needle" transform="rotate(38 128 128)">
+    <polygon points="128,46 140,128 116,128" fill="url(#wvNeedleN)"/>
+    <polygon points="128,46 128,128 116,128" fill="#fff" opacity="0.22"/>
+    <polygon points="128,210 140,128 116,128" fill="url(#wvNeedleS)"/>
+    <polygon points="128,210 128,128 140,128" fill="#000" opacity="0.18"/>
+  </g>
+
+  <circle cx="128" cy="128" r="10" fill="url(#wvPin)" stroke="#3d2807" stroke-width="1"/>
+  <circle cx="128" cy="128" r="3.6" fill="#1a1006"/>
+  <circle cx="125.4" cy="125.2" r="1.6" fill="#fff" opacity="0.8"/>
+
+  <ellipse cx="102" cy="78" rx="78" ry="46" transform="rotate(-28 102 78)" fill="url(#wvGlass)" clip-path="url(#wvFaceClip)"/>
+  <circle cx="128" cy="128" r="100" fill="none" stroke="#000" stroke-opacity="0.5" stroke-width="2"/>
+</svg>
