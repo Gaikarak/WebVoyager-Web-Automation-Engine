@@ -48,7 +48,13 @@ async def run(ctx: RunContext, cfg: Dict[str, Any]) -> Dict[str, Any]:
         try:
             browser = await pw.chromium.launch(channel=CHANNELS[key], headless=headless)
         except Exception as e:  # noqa: BLE001
-            hint = " Is it installed? Try Playwright Chromium, or run: python -m playwright install chromium" if "not found" in str(e).lower() or "executable" in str(e).lower() else ""
+            low = str(e).lower()
+            if "spawn unknown" in low:
+                hint = " Windows could not start the bundled browser file, often because antivirus blocked it or the download is corrupt. Pick Google Chrome or Microsoft Edge instead, or reinstall with: python -m playwright install --force chromium."
+            elif "not found" in low or "executable" in low:
+                hint = " Is it installed? Pick another browser, or run: python -m playwright install chromium"
+            else:
+                hint = ""
             raise RuntimeError(f"Could not launch {name}.{hint} ({str(e).splitlines()[0]})") from e
         closing = False
         browser.on("disconnected", lambda *_: None if closing else ctx.cancel_run("The browser window was closed"))
