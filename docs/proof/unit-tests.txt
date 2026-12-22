@@ -1,0 +1,93 @@
+# python -m pytest -v (Python 3.13.2, 2026-12-22); no browser, no API key
+============================= test session starts =============================
+collecting ... collected 54 items
+tests/test_config.py::test_plain_env_file PASSED                         [  1%]
+tests/test_config.py::test_env_file_saved_by_notepad_with_a_bom_and_crlf PASSED [  3%]
+tests/test_config.py::test_export_prefix_is_accepted PASSED              [  5%]
+tests/test_config.py::test_real_environment_wins_over_the_file PASSED    [  7%]
+tests/test_config.py::test_settings_prefer_wv_variables_and_default_to_openrouter PASSED [  9%]
+tests/test_config.py::test_missing_key_explains_what_to_do PASSED        [ 11%]
+tests/test_config.py::test_browser_channels_have_one_definition PASSED   [ 12%]
+tests/test_context.py::test_events_go_to_stdout_protocol_and_to_the_run_file PASSED [ 14%]
+tests/test_context.py::test_confirmation_returns_the_users_decision_and_announces_it_resolved PASSED [ 16%]
+tests/test_context.py::test_unanswered_confirmation_skips_and_tells_the_ui_to_close_its_dialog PASSED [ 18%]
+tests/test_context.py::test_unknown_decisions_and_stale_ids_are_safe PASSED [ 20%]
+tests/test_context.py::test_close_is_idempotent PASSED                   [ 22%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[Password] PASSED [ 24%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[Confirm password] PASSED [ 25%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[confirmPassword] PASSED [ 27%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[user_password] PASSED [ 29%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[CVV] PASSED [ 31%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[Card number] PASSED [ 33%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[Credit card] PASSED [ 35%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[One-time code] PASSED [ 37%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[OTP] PASSED [ 38%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[login_otp] PASSED [ 40%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[PIN] PASSED [ 42%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[Aadhaar number] PASSED [ 44%]
+tests/test_safety.py::test_sensitive_fields_are_never_typed_into[SSN] PASSED [ 46%]
+tests/test_safety.py::test_words_inside_typed_text_do_not_block_a_normal_field[footprint reviews] PASSED [ 48%]
+tests/test_safety.py::test_words_inside_typed_text_do_not_block_a_normal_field[hotpot recipes] PASSED [ 50%]
+tests/test_safety.py::test_words_inside_typed_text_do_not_block_a_normal_field[spin class] PASSED [ 51%]
+tests/test_safety.py::test_words_inside_typed_text_do_not_block_a_normal_field[classname generator] PASSED [ 53%]
+tests/test_safety.py::test_words_inside_typed_text_do_not_block_a_normal_field[laptop under 50000] PASSED [ 55%]
+tests/test_safety.py::test_words_inside_typed_text_do_not_block_a_normal_field[how to reset a password] PASSED [ 57%]
+tests/test_safety.py::test_words_inside_typed_text_do_not_block_a_normal_field[pin board ideas] PASSED [ 59%]
+tests/test_safety.py::test_short_keywords_match_whole_words_only PASSED  [ 61%]
+tests/test_safety.py::test_a_typed_card_number_is_refused_even_in_an_innocent_field PASSED [ 62%]
+tests/test_safety.py::test_consequential_clicks_need_confirmation[Place your order] PASSED [ 64%]
+tests/test_safety.py::test_consequential_clicks_need_confirmation[Buy now] PASSED [ 66%]
+tests/test_safety.py::test_consequential_clicks_need_confirmation[Buy it now] PASSED [ 68%]
+tests/test_safety.py::test_consequential_clicks_need_confirmation[Pay now] PASSED [ 70%]
+tests/test_safety.py::test_consequential_clicks_need_confirmation[Complete purchase] PASSED [ 72%]
+tests/test_safety.py::test_consequential_clicks_need_confirmation[Send message] PASSED [ 74%]
+tests/test_safety.py::test_consequential_clicks_need_confirmation[Delete account] PASSED [ 75%]
+tests/test_safety.py::test_consequential_clicks_need_confirmation[Transfer funds] PASSED [ 77%]
+tests/test_safety.py::test_consequential_clicks_need_confirmation[Confirm payment] PASSED [ 79%]
+tests/test_safety.py::test_ordinary_clicks_pass_and_typing_is_not_treated_as_consequential PASSED [ 81%]
+tests/test_safety.py::test_purchase_confirmation_can_be_turned_off PASSED [ 83%]
+tests/test_safety.py::test_custom_rules_are_trimmed_and_blank_ones_ignored PASSED [ 85%]
+tests/test_safety.py::test_custom_rules_still_apply_when_purchase_confirmation_is_off PASSED [ 87%]
+tests/test_safety.py::test_forbid_wins_over_everything PASSED            [ 88%]
+tests/test_sidecar.py::test_a_full_mock_run_streams_events_and_the_process_then_exits PASSED [ 90%]
+tests/test_sidecar.py::test_garbage_lines_do_not_kill_the_sidecar PASSED [ 92%]
+tests/test_sidecar.py::test_a_start_command_without_a_goal_or_url_is_reported_not_swallowed PASSED [ 94%]
+tests/test_sidecar.py::test_stop_cancels_a_running_run PASSED            [ 96%]
+tests/test_sidecar.py::test_a_purchase_goal_pauses_for_confirmation_and_skip_ends_safely PASSED [ 98%]
+tests/test_sidecar.py::test_the_purchase_gate_can_be_turned_off PASSED   [100%]
+============================= 54 passed in 25.72s =============================
+
+# npm test (node v26.15.0); includes two back-to-back runs through the real Python sidecar (mock engine)
+✔ starts the sidecar with the chosen engine and sends the start command (9.6062ms)
+✔ rejects missing settings and unknown engines without spawning anything (0.5016ms)
+✔ forwards events, turns screenshot paths into data URLs and ignores non-JSON lines (2.6402ms)
+✔ refuses a second start while a run is active (1.0795ms)
+✔ a new run can start as soon as the previous one reports it finished, even if its process is still exiting (3.8293ms)
+✔ an unexpected exit before run_finished is reported as an error with the last stderr line (1.6223ms)
+✔ a normal exit after run_finished sends nothing extra (1.6516ms)
+✔ a spawn failure is reported once (1.2904ms)
+✔ stop asks the engine to stop, then kills the whole tree only if it does not exit in time (1.9639ms)
+✔ no kill when the engine exited on its own after stop (1.7779ms)
+✔ stop with no active run does nothing (0.193ms)
+✔ answering a confirmation after the engine died never throws (2.2445ms)
+✔ confirm decisions are written to the running engine (1.3259ms)
+✔ shutdown kills a live engine and ignores an exited one (1.0564ms)
+✔ the key check agrees with the engine parser: environment, BOM, CRLF, export, empty values (0.8233ms)
+✔ an engine that lingers after run_finished is killed; one that exited is left alone (2.9689ms)
+✔ a run builds up from its events (2.7429ms)
+✔ launching starts from a clean slate (0.3672ms)
+✔ a confirmation the engine resolved (timeout or answer) closes the dialog (0.2673ms)
+✔ a resolved event for a different confirmation does not close the open one (0.1728ms)
+✔ finishing the run always closes any open confirmation (0.2278ms)
+✔ the user answering clears the dialog immediately (0.1931ms)
+✔ the engine log keeps only the most recent lines (1.6702ms)
+✔ unknown events are ignored (0.1794ms)
+✔ two consecutive runs both complete (the second launch is not refused) (10056.5023ms)
+✔ a stopped run reports stopped and frees the manager (1805.0512ms)
+✔ accepts ordinary, local and IP addresses with ports and paths (1.7605ms)
+✔ adds https:// when the scheme is missing, including host:port (1.293ms)
+✔ rejects other schemes, empty input and garbage with a helpful message (0.5369ms)
+✔ the rounds limit is a whole number in range, with a default for unusable input (0.3065ms)
+ℹ tests 30
+ℹ pass 30
+ℹ fail 0
