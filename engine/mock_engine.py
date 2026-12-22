@@ -39,7 +39,7 @@ async def run(ctx: RunContext, cfg: Dict[str, Any]) -> Dict[str, Any]:
     for i, (title, summary, reasoning, actions, page_url) in enumerate(script):
         await asyncio.sleep(1.2)
         for kind, label, text in actions:
-            gate = check_action(f"{label} {text}", kind, cfg.get("rules", []), cfg.get("ask_before_purchase", True))
+            gate = check_action(label, kind, cfg.get("rules", []), cfg.get("ask_before_purchase", True), text=text)
             if gate.verdict == "confirm":
                 shot = ctx.run_dir / f"step_{i + 1:02d}_confirm.png"
                 _png(shot, colors[i % 4])
