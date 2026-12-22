@@ -1,0 +1,10 @@
+exclude: '^(dist/|build/|vendor/|runs/|public/|docs/proof/|package-lock\.json)'
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-yaml
+      - id: check-added-large-files
+        args: ["--maxkb=500"]
