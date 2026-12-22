@@ -1,5 +1,7 @@
 # WebVoyager Web Automation Engine
 
+[![CI](https://github.com/Gaikarak/WebVoyager-Web-Automation-Engine/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/Gaikarak/WebVoyager-Web-Automation-Engine/actions/workflows/ci.yml)
+
 **Say the goal. Watch the voyage.** WebVoyager is a desktop app that drives a real browser from a plain-language goal and shows every step as it happens: what the page looked like, what was decided, what was done, and a screenshot.
 
 Electron + React UI, with a Python engine built on [WebTactix](https://github.com/paper-submission-anoymous/webtactix) and Playwright. It is the implementation for a BE final-year project on natural-language browser automation, execution monitoring and task verification.
@@ -108,3 +110,8 @@ Useful commands: `npm run dev` (hot reload), `npm run dev:web` (UI only, scripte
 ## License
 
 MIT, see [LICENSE](LICENSE). WebTactix keeps its own MIT license.
+
+## Evidence
+
+- CI typechecks and builds the React/Electron front end, and runs [`scripts/e2e_browsercheck.py`](scripts/e2e_browsercheck.py) on every push: it starts the Python sidecar exactly as the desktop app does, drives a real headless Chromium against a known page, and asserts the streamed events, the page structure read, and a screenshot per step. No API key is involved, so it covers the browser pipeline and the event protocol (the WebTactix agent layer is separate).
+- [Recorded run](docs/proof/e2e-browsercheck.txt) and the [screenshot from its "Read the page" step](docs/proof/e2e-step-03-read-page.png).

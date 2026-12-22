@@ -1,0 +1,16 @@
+# Recorded run of scripts/e2e_browsercheck.py (commit bc4e7df, 2026-12-22T05:57Z, 3.13.2 Windows)
+# sidecar end-to-end check, real headless Chromium, page http://127.0.0.1:59536/index.html
+
+  step 1: Launch Playwright Chromium -> Playwright Chromium opened a blank page.
+  step 2: Open the start URL -> Loaded "Fixture shop".
+  step 3: Read the page -> 3 links, 1 buttons, 2 input fields. Headings: Fixture shop; Deals.
+  step 4: Scroll down -> Scrolled one screen to load more of the page.
+
+PASS  first event is run_started (['run_started'])
+PASS  four steps streamed: ['Launch Playwright Chromium', 'Open the start URL', 'Read the page', 'Scroll down']
+PASS  page structure read correctly: 3 links, 1 buttons, 2 input fields. Headings: Fixture shop; Deals.
+PASS  headings read from the page
+PASS  every step has a non-empty screenshot
+PASS  run_finished status=success: Playwright Chromium launched, opened http://127.0.0.1:59536/index.html ("Fixture shop"), read the page and scrolled. The browser pipeline works.
+
+6/6 checks passed
