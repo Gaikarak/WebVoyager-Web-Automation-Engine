@@ -46,7 +46,12 @@ async def _run(ctx: RunContext, cfg: Dict[str, Any], engine_name: str) -> None:
     ctx.emit("run_finished", status=status, verdict=verdict, evidence=evidence, durationS=ctx.elapsed(), **extra)
 
 
+def _missing_fields(msg: Dict[str, Any]) -> list:
+    return [k for k in ("goal", "url") if not isinstance(msg.get(k), str) or not msg[k].strip()]
+
+
 async def main(engine_name: str) -> None:
+    """One process per run: serve commands until the run has finished, then exit."""
     loop = asyncio.get_running_loop()
     q: asyncio.Queue = asyncio.Queue()
 
@@ -56,21 +61,37 @@ async def main(engine_name: str) -> None:
             if not line:
                 continue
             try:
-                loop.call_soon_threadsafe(q.put_nowait, json.loads(line))
+                msg = json.loads(line)
             except json.JSONDecodeError:
                 continue
+            if isinstance(msg, dict):  # a bare number, string or list is not a command
+                loop.call_soon_threadsafe(q.put_nowait, msg)
         loop.call_soon_threadsafe(q.put_nowait, {"cmd": "quit"})
 
     threading.Thread(target=reader, daemon=True).start()
     ctx = None
     task = None
     while True:
-        msg = await q.get()
+        # Wake up when a command arrives or when the run ends, whichever is first.
+        getter = asyncio.ensure_future(q.get())
+        waiting = {getter} | ({task} if task is not None else set())
+        await asyncio.wait(waiting, return_when=asyncio.FIRST_COMPLETED)
+        if not getter.done():
+            getter.cancel()
+            break  # the run is over (and its run_finished event was emitted): nothing left to do
+        msg = getter.result()
         cmd = msg.get("cmd")
-        if cmd == "start" and (task is None or task.done()):
+        if cmd == "start":
+            if task is not None:
+                protocol.emit_raw({"type": "log", "level": "warn", "msg": "A run is already active; start ignored."})
+                continue
+            missing = _missing_fields(msg)
+            if missing:
+                protocol.emit_raw({"type": "run_finished", "status": "error", "verdict": "error",
+                                   "evidence": f"The start command is missing a required {' and a '.join(missing)}."})
+                break
             ctx = RunContext(msg)
-            name = msg.get("engine") or engine_name
-            task = asyncio.create_task(_run(ctx, msg, name))
+            task = asyncio.create_task(_run(ctx, msg, msg.get("engine") or engine_name))
             ctx.task = task
         elif cmd == "stop" and ctx:
             ctx.cancel_run("Stopped by user")
@@ -79,10 +100,11 @@ async def main(engine_name: str) -> None:
         elif cmd == "quit":
             if task and not task.done():
                 task.cancel()
-                await asyncio.gather(task, return_exceptions=True)
             break
-        if task is not None and task.done() and cmd == "stop":
-            break
+    if task is not None:
+        await asyncio.gather(task, return_exceptions=True)
+    if ctx is not None:
+        ctx.close()
 
 
 if __name__ == "__main__":
