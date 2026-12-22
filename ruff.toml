@@ -1,0 +1,11 @@
+line-length = 120
+target-version = "py311"
+extend-exclude = ["vendor", "node_modules", "dist", "build", "runs"]
+
+[lint]
+select = ["E", "F", "B"]
+ignore = ["E501", "E702"]
+
+[lint.per-file-ignores]
+"engine/sidecar.py" = ["E402"]
+"tests/*" = ["E402"]

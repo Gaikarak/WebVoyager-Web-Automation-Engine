@@ -5,7 +5,6 @@ import asyncio
 import json
 import time
 import uuid
-from pathlib import Path
 from typing import Any, Dict, Optional
 
 from . import protocol
@@ -25,14 +24,16 @@ class RunContext:
         self.stop_reason = "Stopped by user"
         self._pending: Dict[str, asyncio.Future] = {}
         self._events = (self.run_dir / "events.jsonl").open("a", encoding="utf-8")
+        self._closed = False
 
     def elapsed(self) -> float:
         return round(time.perf_counter() - self.t0, 1)
 
     def emit(self, type_: str, **data: Any) -> None:
         ev = {"type": type_, "runId": self.run_id, "t": self.elapsed(), **data}
-        self._events.write(json.dumps(ev, default=str, ensure_ascii=False) + "\n")
-        self._events.flush()
+        if not self._closed:
+            self._events.write(json.dumps(ev, default=str, ensure_ascii=False) + "\n")
+            self._events.flush()
         protocol.emit_raw(ev)
 
     def log(self, msg: str, level: str = "info") -> None:
@@ -49,12 +50,16 @@ class RunContext:
         fut: asyncio.Future = asyncio.get_running_loop().create_future()
         self._pending[cid] = fut
         self.emit("confirm_needed", id=cid, timeoutS=CONFIRM_TIMEOUT_S, **payload)
+        decision, timed_out = "skip", False
         try:
-            return await asyncio.wait_for(fut, CONFIRM_TIMEOUT_S)
+            decision = await asyncio.wait_for(fut, CONFIRM_TIMEOUT_S)
         except asyncio.TimeoutError:
-            return "skip"
+            timed_out = True
         finally:
             self._pending.pop(cid, None)
+            # Tell the UI the question is closed, so it never keeps showing a dialog nobody can act on.
+            self.emit("confirm_resolved", id=cid, decision=decision, timedOut=timed_out)
+        return decision
 
     def resolve_confirm(self, cid: str, decision: str) -> None:
         fut = self._pending.get(cid)
@@ -62,4 +67,6 @@ class RunContext:
             fut.set_result(decision if decision in ("allow", "skip", "stop") else "skip")
 
     def close(self) -> None:
-        self._events.close()
+        if not self._closed:
+            self._closed = True
+            self._events.close()

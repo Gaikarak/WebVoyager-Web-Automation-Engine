@@ -11,21 +11,18 @@ STATUS: first draft, not yet run end to end. Hook points marked TODO(spike) need
 from __future__ import annotations
 
 import asyncio
-import json
 import sys
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from .config import ROOT, llm_settings
+from .config import ROOT, channel_for, llm_settings
 from .context import RunContext
 from .safety import check_action
 
 VENDOR = ROOT / "vendor" / "webtactix"
 if str(VENDOR) not in sys.path:
     sys.path.insert(0, str(VENDOR))
-
-CHANNELS = {"chrome": "chrome", "msedge": "msedge", "chromium": None}
 
 
 def _g(obj: Any, name: str, default: Any = "") -> Any:
@@ -121,10 +118,10 @@ def _build_classes():
 
         async def _gated_apply(self, page: Any, step: Any, replay: bool) -> Any:
             kind = getattr(step.action, "value", str(step.action))
-            label = f"{step.name} {step.text or ''}".strip()
-            sig = (kind, label, page.url)
+            label, typed = str(step.name or ""), str(step.text or "")
+            sig = (kind, f"{label} {typed}".strip(), page.url)
             if not replay and sig not in self._approved:
-                gate = check_action(label, kind, self.ctx.cfg.get("rules", []), self.ctx.cfg.get("ask_before_purchase", True))
+                gate = check_action(label, kind, self.ctx.cfg.get("rules", []), self.ctx.cfg.get("ask_before_purchase", True), text=typed)
                 if gate.verdict == "forbid":
                     self.ctx.log(gate.reason, "warn")
                     raise PermissionError(gate.reason)
@@ -189,7 +186,7 @@ async def run(ctx: RunContext, cfg: Dict[str, Any]) -> Dict[str, Any]:
     task = TaskSpec(dataset="webvoyager", task_id=int(time.time()) % 10_000_000, intent=cfg["goal"], start_url=cfg["url"])
 
     rec = EventRecorder(ctx, base_dir=ctx.run_dir / "record", task=task, model_name=s.model.replace("/", "_"))
-    sess = GatedSession(PlaywrightConfig(headless=False), ctx, CHANNELS.get(cfg.get("browser", "chrome")))
+    sess = GatedSession(PlaywrightConfig(headless=False), ctx, channel_for(cfg.get("browser", "chrome")))
     tree = SemanticTree()
 
     constraints = await ConstraintAgent(llm=llm, task=task).run()
