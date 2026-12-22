@@ -32,7 +32,7 @@ window.wv = {
       alternatives: i === 0 ? [{ name: 'Browse categories', goal: 'Find TVs via menus' }] : [], screenshotDataUrl: shot(color),
     })))
     if (wantsOrder) {
-      later(4000, () => { pending = 'c1'; emit({ type: 'confirm_needed', id: 'c1', timeoutS: 60, action: 'click "Place your order"', page: cfg.url + '/checkout', reason: 'Matches the purchase / send / delete rule.', goal: cfg.goal, reasoning: 'Checkout is next.', screenshotDataUrl: shot('#f0d2d2') }) })
+      later(4000, () => { pending = 'c1'; emit({ type: 'confirm_needed', id: 'c1', timeoutS: 60, action: 'click "Place your order"', page: cfg.url.replace(/\/$/, '') + '/checkout', reason: 'Matches the purchase / send / delete rule.', goal: cfg.goal, reasoning: 'Checkout is next.', screenshotDataUrl: shot('#f0d2d2') }) })
     } else {
       later(4000, () => emit({ type: 'run_finished', status: 'success', verdict: 'success', evidence: 'Cart count went from 0 to 1 (simulated).', durationS: 4 }))
     }
@@ -42,6 +42,7 @@ window.wv = {
   confirm: async (id, decision) => {
     if (id !== pending) return
     pending = null
+    emit({ type: 'confirm_resolved', id, decision, timedOut: false })
     emit({ type: 'run_finished', status: decision === 'stop' ? 'stopped' : 'success', verdict: decision === 'allow' ? 'success' : decision === 'stop' ? 'stopped' : 'unverified', evidence: decision === 'allow' ? 'Order action allowed (simulated).' : 'Stopped before the consequential action.', durationS: 5 })
   },
   onEvent: (cb) => { listener = cb; return () => { listener = null } },

@@ -37,6 +37,7 @@ export type EngineEvent =
   | { type: 'constraints'; items: string[] }
   | StepEvent
   | ConfirmEvent
+  | { type: 'confirm_resolved'; id: string; decision: 'allow' | 'skip' | 'stop'; timedOut: boolean }
   | { type: 'log'; level: string; msg: string }
   | { type: 'run_finished'; status: string; verdict: Verdict; evidence: string; durationS?: number; tokens?: number; model?: string }
 
