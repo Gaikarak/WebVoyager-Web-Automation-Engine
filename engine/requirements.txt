@@ -1,6 +1,6 @@
 # Versions the project was tested with. The mock and Browser check engines need only playwright.
 # The WebTactix agent also needs the rest (the vendor requirements.txt pins torch/transformers, which are not used).
-playwright==1.65.3
+playwright==1.66.1
 openai==3.66.0
 PyYAML==6.0.5
 tiktoken==0.14.0
