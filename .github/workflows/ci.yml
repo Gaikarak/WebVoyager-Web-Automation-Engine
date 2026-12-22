@@ -28,6 +28,8 @@ jobs:
         run: npm run typecheck
       - name: Production build
         run: npm run build
+      - name: Run manager tests (fakes, plus the real Python sidecar with the mock engine)
+        run: npm test
 
   engine-tests:
     runs-on: ubuntu-latest
