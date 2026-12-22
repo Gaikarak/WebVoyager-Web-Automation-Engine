@@ -1,40 +1,8 @@
 import { useEffect, useReducer, useState } from 'react'
 import Compass from './Compass'
-import type { BrowserInfo, ConfirmEvent, EngineEvent, EngineName, LaunchConfig, StepEvent, Verdict } from './types'
-
-type Status = 'idle' | 'running' | 'finished'
-
-interface RunState {
-  status: Status
-  runId: string
-  goal: string
-  url: string
-  constraints: string[]
-  steps: StepEvent[]
-  logs: string[]
-  confirm: ConfirmEvent | null
-  result: { status: string; verdict: Verdict; evidence: string; durationS?: number; tokens?: number; model?: string } | null
-}
-
-const initial: RunState = { status: 'idle', runId: '', goal: '', url: '', constraints: [], steps: [], logs: [], confirm: null, result: null }
-
-type Action = { kind: 'event'; ev: EngineEvent } | { kind: 'reset' } | { kind: 'launching' } | { kind: 'clear-confirm' }
-
-function reducer(s: RunState, a: Action): RunState {
-  if (a.kind === 'reset') return initial
-  if (a.kind === 'launching') return { ...initial, status: 'running' }
-  if (a.kind === 'clear-confirm') return { ...s, confirm: null }
-  const ev = a.ev
-  switch (ev.type) {
-    case 'run_started': return { ...s, status: 'running', runId: ev.runId, goal: ev.goal, url: ev.url }
-    case 'constraints': return { ...s, constraints: ev.items }
-    case 'step': return { ...s, steps: [...s.steps, ev] }
-    case 'confirm_needed': return { ...s, confirm: ev }
-    case 'log': return { ...s, logs: [...s.logs.slice(-200), ev.msg] }
-    case 'run_finished': return { ...s, status: 'finished', confirm: null, result: ev }
-    default: return s
-  }
-}
+import { initial, reducer } from './runState'
+import { checkStartUrl, clampRounds, DEFAULT_ROUNDS } from './validate'
+import type { BrowserInfo, EngineName, LaunchConfig } from './types'
 
 const VERDICT_LABEL: Record<string, string> = {
   success: 'Success', failed: 'Failed', unverified: 'Unverified', stopped: 'Stopped', error: 'Error',
@@ -69,11 +37,12 @@ export default function App() {
   const [browser, setBrowser] = useState('chrome')
   const [engine, setEngine] = useState<EngineName>('browsercheck')
   const [hasKey, setHasKey] = useState(false)
-  const [maxRounds, setMaxRounds] = useState(15)
+  const [maxRounds, setMaxRounds] = useState(String(DEFAULT_ROUNDS))
   const [ask, setAsk] = useState(true)
   const [error, setError] = useState('')
   const [zoom, setZoom] = useState<string | null>(null)
-  const [copied, setCopied] = useState(false)
+    const [copied, setCopied] = useState(false)
+  const [secondsLeft, setSecondsLeft] = useState(0)
 
   useEffect(() => { document.documentElement.dataset.theme = dark ? 'dark' : 'light' }, [dark])
   useEffect(() => {
@@ -86,36 +55,71 @@ export default function App() {
     return window.wv.onEvent((ev) => dispatch({ kind: 'event', ev }))
   }, [])
 
+  const confirmId = run.confirm?.id
+  const confirmTimeout = run.confirm?.timeoutS ?? 0
+  useEffect(() => {
+    if (!confirmId) return
+    let left = confirmTimeout
+    setSecondsLeft(left)
+    const t = setInterval(() => { left -= 1; setSecondsLeft(Math.max(left, 0)) }, 1000)
+    return () => clearInterval(t)
+  }, [confirmId, confirmTimeout])
+  useEffect(() => {
+    // Escape answers the safe way: a confirmation is skipped, never allowed.
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      if (confirmId) answerById(confirmId, 'skip')
+      else setZoom(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [confirmId])
+
   const running = run.status === 'running'
   const last = run.steps[run.steps.length - 1]
   const shownUrl = last?.url || run.url || url || 'about:blank'
 
   async function launch() {
     if (engine !== 'browsercheck' && !goal.trim()) return setError('Enter a goal first')
-    if (!/^https?:\/\/.+\..+/.test(url.trim())) return setError('Enter a full URL, like https://www.amazon.in')
+    const target = checkStartUrl(url)
+    if (!target.ok) return setError(target.error)
     if (engine === 'webtactix' && !hasKey) return setError('Add OPENROUTER_API_KEY to the .env file in the project folder, then restart the app')
+    const rounds = clampRounds(maxRounds)
     setError('')
+    setUrl(target.url)
+    setMaxRounds(String(rounds))
     dispatch({ kind: 'launching' })
-    const cfg: LaunchConfig = { goal: goal.trim() || 'Browser check', url: url.trim(), browser, engine, max_rounds: maxRounds, ask_before_purchase: ask, rules: [] }
-    const r = await window.wv.start(cfg)
-    if (!r.ok) { setError(r.error || 'Could not start'); dispatch({ kind: 'reset' }) }
+    const cfg: LaunchConfig = { goal: goal.trim() || 'Browser check', url: target.url, browser, engine, max_rounds: rounds, ask_before_purchase: ask, rules: [] }
+    try {
+      const r = await window.wv.start(cfg)
+      if (!r.ok) { setError(r.error || 'Could not start'); dispatch({ kind: 'reset' }) }
+    } catch (e) {
+      setError(`Could not start the engine: ${e instanceof Error ? e.message : String(e)}`)
+      dispatch({ kind: 'reset' })
+    }
   }
 
-  function answer(d: 'allow' | 'skip' | 'stop') {
-    if (!run.confirm) return
-    window.wv.confirm(run.confirm.id, d)
+  function answerById(id: string, d: 'allow' | 'skip' | 'stop') {
+    window.wv.confirm(id, d)
     dispatch({ kind: 'clear-confirm' })
   }
+  function answer(d: 'allow' | 'skip' | 'stop') {
+    if (run.confirm) answerById(run.confirm.id, d)
+  }
 
-  function copyReview() {
+  async function copyReview() {
     const lines = [
       `Goal: ${run.goal}`, `Start URL: ${run.url}`, `Result: ${VERDICT_LABEL[run.result?.verdict || ''] || run.status}`,
       run.result?.evidence ? `Evidence: ${run.result.evidence}` : '', '', 'Steps:',
       ...run.steps.map((s) => `${s.index}. ${s.title} - ${s.reasoning || s.pageSummary}`),
     ].filter((x) => x !== '')
-    navigator.clipboard.writeText(lines.join('\n'))
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'))
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      setError('Could not copy to the clipboard')
+    }
   }
 
   const verdict = run.result?.verdict || ''
@@ -193,7 +197,7 @@ export default function App() {
               </select>
             </div>
             <p className="hint">{engine === 'browsercheck' ? 'Opens the selected browser, loads the URL, reads the page and scrolls. Confirms browsers work without any key.' : engine === 'webtactix' ? (hasKey ? 'API key found. The agent plans and acts toward your goal.' : 'No API key found yet. Add it to .env and restart.') : 'A scripted demo of the full UI. No browser is opened.'}</p>
-            <div className="opt"><span>Max steps</span><input type="number" min={1} max={50} value={maxRounds} onChange={(e) => setMaxRounds(Number(e.target.value) || 15)} disabled={running} style={{ width: 72 }} /></div>
+            <div className="opt"><span>Max steps</span><input type="number" min={1} max={50} value={maxRounds} onChange={(e) => setMaxRounds(e.target.value)} onBlur={() => setMaxRounds(String(clampRounds(maxRounds)))} disabled={running} style={{ width: 72 }} /></div>
             <div className="opt"><span>Ask before purchase or send</span><input type="checkbox" checked={ask} onChange={(e) => setAsk(e.target.checked)} disabled={running} /></div>
           </details>
 
@@ -283,9 +287,9 @@ export default function App() {
             <dt>Your goal</dt><dd>{run.confirm.goal}</dd>
             {run.confirm.reasoning && <><dt>Agent's reasoning</dt><dd>{run.confirm.reasoning}</dd></>}
           </dl>
-          <small className="muted">Skips automatically in {run.confirm.timeoutS} s if there's no answer.</small>
+          <small className="muted">Skips automatically in {secondsLeft} s if there's no answer. Esc skips now.</small>
           <div className="actions">
-            <button className="btn-quiet" onClick={() => answer('skip')}>Skip this action</button>
+            <button className="btn-quiet" autoFocus onClick={() => answer('skip')}>Skip this action</button>
             <button className="btn-quiet" onClick={() => answer('allow')}>Allow once</button>
             <button className="btn-danger" onClick={() => answer('stop')}>Stop run</button>
           </div>
