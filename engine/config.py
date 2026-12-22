@@ -8,11 +8,25 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
+# Browser key (as the UI sends it) -> Playwright channel. None means Playwright's bundled Chromium.
+CHANNELS = {"chrome": "chrome", "msedge": "msedge", "chromium": None}
+
+
+def channel_for(browser: str):
+    """Playwright channel for a browser key; unknown browsers fail loudly instead of silently using Chromium."""
+    if browser not in CHANNELS:
+        raise RuntimeError(f"The browser '{browser}' is not supported yet. Pick Chrome, Edge or Playwright Chromium.")
+    return CHANNELS[browser]
+
+
 def load_dotenv(path: Path = ROOT / ".env") -> None:
+    """Read KEY=value lines. Tolerates what Windows editors produce: a UTF-8 BOM, CRLF and an `export ` prefix."""
     if not path.exists():
         return
-    for raw in path.read_text(encoding="utf-8").splitlines():
+    for raw in path.read_text(encoding="utf-8-sig").splitlines():
         line = raw.strip()
+        if line.startswith("export "):
+            line = line[len("export "):].lstrip()
         if not line or line.startswith("#") or "=" not in line:
             continue
         k, v = line.split("=", 1)

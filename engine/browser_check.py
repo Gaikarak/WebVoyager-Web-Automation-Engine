@@ -8,12 +8,11 @@ from __future__ import annotations
 
 import os
 import time
-from pathlib import Path
 from typing import Any, Dict, List
 
+from .config import channel_for
 from .context import RunContext
 
-CHANNELS = {"chrome": "chrome", "msedge": "msedge", "chromium": None}
 BROWSER_NAMES = {"chrome": "Google Chrome", "msedge": "Microsoft Edge", "chromium": "Playwright Chromium"}
 
 
@@ -21,8 +20,7 @@ async def run(ctx: RunContext, cfg: Dict[str, Any]) -> Dict[str, Any]:
     from playwright.async_api import async_playwright
 
     key = cfg.get("browser", "chrome")
-    if key not in CHANNELS:
-        raise RuntimeError(f"{key} is not supported yet. Pick Chrome, Edge or Playwright Chromium.")
+    channel = channel_for(key)
     name = BROWSER_NAMES[key]
     url = cfg["url"]
     headless = os.environ.get("WV_HEADLESS") == "1"
@@ -46,7 +44,7 @@ async def run(ctx: RunContext, cfg: Dict[str, Any]) -> Dict[str, Any]:
 
     async with async_playwright() as pw:
         try:
-            browser = await pw.chromium.launch(channel=CHANNELS[key], headless=headless)
+            browser = await pw.chromium.launch(channel=channel, headless=headless)
         except Exception as e:  # noqa: BLE001
             low = str(e).lower()
             if "spawn unknown" in low:
