@@ -13,7 +13,7 @@
     "doctor": "node scripts/doctor.cjs",
     "icons": "python scripts/make_icons.py",
     "setup": "node scripts/setup.cjs",
-    "test": "node --test test/"
+    "test": "node --test --experimental-strip-types \"test/*.test.*\""
   },
   "dependencies": {
     "react": "^19.3.1",
