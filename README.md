@@ -118,3 +118,5 @@ MIT, see [LICENSE](LICENSE). WebTactix keeps its own MIT license.
 - **Engine tests** (54, Python 3.11 and 3.12, no browser or key needed): the safety gate (a typed word is never mistaken for a password field; typed card numbers are refused; custom rules), `.env` parsing (BOM, CRLF, `export`), the run context's confirmation flow, and the sidecar's protocol, driven as a real subprocess (malformed commands, a bad start, stop, confirm, exit after the run).
 - **App tests** (30, `npm test`): the run manager that owns the engine process (back-to-back runs, late exits of old runs, dead-engine writes, stop and kill), including two consecutive runs through the real sidecar; the run reducer and the input checks. [Recorded run](docs/proof/unit-tests.txt).
 - The WebTactix agent engine itself needs a model key and is not exercised by CI.
+
+<a href="https://github.com/Gaikarak"><img src="https://raw.githubusercontent.com/Gaikarak/relapse/main/docs/images/signature.svg" alt="Designed and developed by Ak" width="260"></a>
